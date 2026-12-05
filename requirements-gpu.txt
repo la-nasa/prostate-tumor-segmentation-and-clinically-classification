@@ -1,0 +1,6 @@
+# Dependances de l'entrainement GPU / analyses officielles (Kaggle T4, Docker GPU).
+# torch n'est pas liste : fourni par l'image de base ou par Kaggle.
+nnunetv2        # baseline B1 (nnU-Net)
+picai_eval      # metriques officielles PI-CAI (AUROC, AP, score)
+mlflow>=2.16    # suivi d'experiences
+monai           # utilitaires / transformations medicales

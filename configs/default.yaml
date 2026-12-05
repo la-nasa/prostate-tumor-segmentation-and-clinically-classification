@@ -1,0 +1,90 @@
+# Configuration unique du projet — correspond à la Table B.1 du rapport.
+# (pilot) = valeur à confirmer par le pilote. Toute modification -> docs/DECISIONS.md
+
+paths:
+  data_root: "E:/dataset"            # disque externe de l'utilisateur (Windows). Barres obliques OK sous Windows.
+  images_subdir: null                # null = détection automatique des dossiers picai_public_images_fold*
+  labels_subdir: null                # null = détection automatique du dépôt picai_labels
+  work_dir: "./work"                 # données prétraitées, splits, cache
+  output_dir: "./outputs"            # checkpoints, prédictions, rapports
+
+labels:
+  commit: "ce4a472"
+  original_cspca_min_label: 2        # masque original : csPCa si label >= 2
+  pooch25_cspca_label: 1             # masque Pooch25 : csPCa si label == 1
+
+data:
+  sequences: ["t2w", "adc", "hbv"]
+  spacing: [0.5, 0.5, 3.0]           # mm (x, y, z)
+  patch_size: [160, 160, 20]         # (pilot) voxels x, y, z
+  crop_margin_mm: [10.0, 10.0, 6.0]  # marge autour du masque de glande IA
+  seed: 2026
+
+splits:
+  n_folds: 5
+  inner: {train: 0.8, val: 0.1, calib: 0.1}
+  fractions: [0.05, 0.10, 0.20, 0.50]
+  n_draws: 3                          # tirages emboîtés ; le cœur (Tier A) n'utilise que draw 0
+
+model:
+  in_channels: 3
+  features: [32, 64, 128, 256, 320]   # 5 niveaux, topologie nnU-Net
+  dropout: 0.2                         # dans les 2 niveaux les plus profonds
+  n_zones: 2                           # PZ, TZ (sinon 1 = glande entière)
+  gate_top_fraction: 0.01
+
+train:
+  epochs: 150
+  iters_per_epoch: 250
+  lr: 0.01
+  momentum: 0.99
+  nesterov: true
+  weight_decay: 3.0e-5
+  amp: true
+  batch_labeled: 1
+  batch_unlabeled: 1
+  focal_gamma: 2.0
+  lambda_zone: 0.5
+  task_weight_clip: [-2.0, 2.0]
+  ema_decay: 0.99
+  teacher_passes: 4
+  lambda_u_max: 1.0
+  rampup_epochs: 40
+  entropy_q_start: 0.50
+  entropy_q_end: 0.90
+  max_excluded_lesion_share: 0.50
+
+ssl:
+  crop: [96, 96, 16]
+  block: [8, 8, 2]
+  mask_ratio: 0.60
+  lr: 1.0e-4
+  weight_decay: 0.05
+  batch: 4
+  epochs: 100
+  iters_per_epoch: 250
+
+uncertainty:
+  mc_passes: 20
+  conformal_alpha: 0.10
+  referral_rate: 0.10
+  n_random_referrals: 1000
+  min_error_auroc: 0.65
+
+xai:
+  ig_steps: 64
+  layercam_levels: 3
+  randomisation_median_max: 0.3
+  randomisation_upper_max: 0.5
+
+stats:
+  n_bootstrap: 2000
+  alpha_family: 0.05
+  val_sensitivity_target: 0.90
+
+inference_cpu:
+  max_minutes: 10
+  max_peak_gb: 8
+
+deployment:                          # inférence clinique (D-37)
+  gland_volume_ml: [10, 300]         # volume de glande prédit plausible ; hors intervalle → RÉFÉRER

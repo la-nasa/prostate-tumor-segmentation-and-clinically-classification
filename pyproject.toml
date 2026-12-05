@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cspca"
+version = "0.1.0"
+description = "Segmentation et classification csPCa sous pénurie d'annotations (mémoire MSc)"
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy", "pandas", "scikit-learn", "statsmodels", "SimpleITK", "pyyaml", "matplotlib", "torch>=2.1"]
+
+[project.optional-dependencies]
+official = ["picai_eval", "nnunetv2", "monai"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "E731", "E741", "B008", "B905", "UP007", "E702", "B023", "B007"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*" = ["E402"]
+"tests/*" = ["E402"]

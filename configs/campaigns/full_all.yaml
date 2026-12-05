@@ -1,0 +1,33 @@
+# CAMPAGNE OPTIMALE = Tier A puis Tier B dans une seule commande (≈ 2 600 GPU-h au total).
+# Ordre garanti : les fractions les plus petites d'abord, donc le cœur confirmatoire (5 %) sort en premier.
+name: full_all
+config: configs/default.yaml
+folds: [0, 1, 2, 3, 4]
+draws: [0, 1, 2]
+fractions: [0.05, 0.10, 0.20, 0.50]
+parallel: 1
+workers: 4
+experiments:
+  P: {}
+  B2: {fractions: [1.0], draws: [0]}
+  B3: {draws: [0]}
+  B4: {draws: [0]}
+  A1: {fractions: [0.05, 0.20], draws: [0]}
+  A2: {fractions: [0.05, 0.20], draws: [0]}
+  A3a: {fractions: [0.05], draws: [0]}
+  A3b: {fractions: [0.05], draws: [0]}
+  A3c: {fractions: [0.05], draws: [0]}
+  A4: {fractions: [0.05, 0.20], draws: [0]}
+  A5: {fractions: [0.05, 0.20], draws: [0]}
+  A6: {fractions: [0.05], draws: [0]}
+  A7: {fractions: [0.05], draws: [0]}
+  S2: {fractions: [0.05, 0.20], draws: [0]}
+nnunet: {enabled: true, fractions: [0.05, 0.10, 0.20, 0.50], draws: [0, 1, 2]}
+evaluate: true
+external_p158:
+  - {exp: P, fraction: 0.05}
+  - {exp: P, fraction: 0.20}
+  - {exp: B2, fraction: 1.0}
+xai: {exp: P, fraction: 0.05}
+robustness: {exp: P, fraction: 0.05}
+confirmatory: {fractions: [0.05, 0.20], h2_fraction: 0.05, b1_exp: B1, b2_fraction: 1.0}

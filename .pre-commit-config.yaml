@@ -1,0 +1,25 @@
+# Hooks pre-commit : qualite du code avant chaque commit (pre-commit install).
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.6.9
+    hooks:
+      - id: ruff            # lint
+      - id: ruff-format     # verification du format
+        args: [--check]
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+        args: [--maxkb=1024]   # bloque donnees/poids ajoutes par erreur
+      - id: detect-private-key
+  - repo: local
+    hooks:
+      - id: pytest-units
+        name: tests unitaires rapides
+        entry: python -m pytest -q -x tests/test_units.py
+        language: system
+        pass_filenames: false
+        always_run: true

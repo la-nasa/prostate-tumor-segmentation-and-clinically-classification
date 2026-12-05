@@ -1,0 +1,24 @@
+# Image CPU legere : inference locale (les images camerounaises ne quittent pas le Cameroun) et tests.
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 CSPCA_WORKERS=0
+
+# Bibliotheques systeme pour SimpleITK / matplotlib.
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 bash \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN useradd -m -u 1000 cspca
+WORKDIR /app
+
+# torch en roue CPU (~200 Mo au lieu de plusieurs Go avec CUDA).
+RUN pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+COPY requirements.txt ./
+RUN grep -v -i '^torch' requirements.txt > /tmp/req.txt && pip install -r /tmp/req.txt
+
+COPY . .
+RUN pip install -e . --no-deps && chown -R cspca:cspca /app
+USER cspca
+
+# Par defaut : suite de tests sur donnees synthetiques.
+CMD ["python", "-m", "pytest", "-q"]

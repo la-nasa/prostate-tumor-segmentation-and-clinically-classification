@@ -1,0 +1,45 @@
+# Orchestration locale : serveur MLflow + entrainement GPU + tests CPU.
+# Usage : DATA_ROOT=E:/dataset docker compose up -d mlflow ; docker compose run --rm train python scripts/...
+services:
+  # Serveur de suivi d'experiences (SQLite + artefacts sur disque), expose uniquement en local.
+  mlflow:
+    # Même version de MLflow que les clients (pip, dernière 3.x) : évite les incompatibilités serveur 2.x / client 3.x.
+    image: python:3.12-slim
+    command: >
+      sh -c "pip install --no-cache-dir 'mlflow>=3,<4' && mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////mlflow/mlflow.db
+      --artifacts-destination /mlflow/artifacts --serve-artifacts"
+    volumes:
+      - ./mlruns_server:/mlflow
+    ports:
+      - "127.0.0.1:5000:5000"
+
+  # Entrainement GPU : le dataset reste sur le disque externe (lecture seule), sorties persistees.
+  train:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - mlflow
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      CSPCA_DATA_ROOT: /data
+    volumes:
+      - ${DATA_ROOT:-./data}:/data:ro
+      - ./work:/app/work
+      - ./outputs:/app/outputs
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # Tests sur CPU (a la demande : docker compose run --rm tests).
+  tests:
+    build:
+      context: .
+      dockerfile: Dockerfile.cpu
+    command: python -m pytest -q
+    profiles: ["tests"]

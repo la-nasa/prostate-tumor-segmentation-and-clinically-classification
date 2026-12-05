@@ -1,0 +1,20 @@
+# PILOTE CPU (laptop, exploratoire, D-26..D-31) : fold d'images 0 seulement, réseau réduit, B1p au lieu de nnU-Net.
+name: pilot_cpu
+config: configs/pilot_cpu.yaml
+folds: [0, 1, 2, 3, 4]
+draws: [0]
+fractions: [0.25, 0.50]
+parallel: 2
+workers: 1
+experiments:
+  P: {}
+  B1p: {}
+  B2: {fractions: [1.0]}
+evaluate: true
+external_p158:
+  - {exp: P, fraction: 0.25}
+  - {exp: B1p, fraction: 0.25}
+  - {exp: B2, fraction: 1.0}
+xai: {exp: P, fraction: 0.25, args: ["--n-faith", 10, "--steps", 20, "--n-random", 10]}
+robustness: {exp: P, fraction: 0.25}
+confirmatory: {fractions: [0.25, 0.50], h2_fraction: 0.25, b1_exp: B1p, b2_fraction: 1.0}

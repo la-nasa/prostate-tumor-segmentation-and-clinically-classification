@@ -1,0 +1,34 @@
+# TIER B — design COMPLET (≈ 2 250 GPU-h) : toutes les fractions, 3 tirages, toutes les baselines et ablations.
+# Pourquoi : courbes performance-vs-budget (5/10/20/50 %), variabilité due au tirage des masques, contribution de
+# chaque composant (A1–A7), effet de la restriction des labels d'examen (S2). Exploratoire (pas de test confirmatoire).
+# Les runs déjà faits par le Tier A (mêmes dossiers) sont reconnus et sautés.
+name: full_tierB
+config: configs/default.yaml
+folds: [0, 1, 2, 3, 4]
+draws: [0, 1, 2]
+fractions: [0.05, 0.10, 0.20, 0.50]
+parallel: 1
+workers: 4
+experiments:
+  P: {}
+  B2: {fractions: [1.0], draws: [0]}
+  B3: {draws: [0]}
+  B4: {draws: [0]}
+  A1: {fractions: [0.05, 0.20], draws: [0]}
+  A2: {fractions: [0.05, 0.20], draws: [0]}
+  A3a: {fractions: [0.05], draws: [0]}
+  A3b: {fractions: [0.05], draws: [0]}
+  A3c: {fractions: [0.05], draws: [0]}
+  A4: {fractions: [0.05, 0.20], draws: [0]}
+  A5: {fractions: [0.05, 0.20], draws: [0]}
+  A6: {fractions: [0.05], draws: [0]}
+  A7: {fractions: [0.05], draws: [0]}
+  S2: {fractions: [0.05, 0.20], draws: [0]}
+nnunet: {enabled: true, fractions: [0.05, 0.10, 0.20, 0.50], draws: [0, 1, 2]}
+evaluate: true
+external_p158:
+  - {exp: P, fraction: 0.05}
+  - {exp: P, fraction: 0.10}
+  - {exp: P, fraction: 0.20}
+  - {exp: P, fraction: 0.50}
+  - {exp: B4, fraction: 0.05}

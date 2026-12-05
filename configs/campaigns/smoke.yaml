@@ -1,0 +1,13 @@
+# Campagne de TEST (données synthétiques, configs/smoke.yaml) : vérifie l'orchestrateur en quelques minutes.
+name: smoke
+config: configs/smoke.yaml
+folds: [0, 1, 2, 3, 4]
+draws: [0]
+fractions: [0.20, 0.50]   # 60 patients synthétiques : 5 % ne donne aucun masque dans certains folds
+parallel: 1
+workers: 0
+experiments:
+  P: {}
+  B1p: {}
+  B2: {fractions: [1.0]}
+evaluate: true

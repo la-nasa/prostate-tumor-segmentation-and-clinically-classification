@@ -1,0 +1,71 @@
+# Pipeline DVC OPTIONNEL : trace les dependances entre etapes de preparation des donnees.
+# Le dataset lui-meme reste sur le disque externe (paths.data_root de configs/default.yaml) :
+# il n'est jamais mis en cache DVC. Utilisation : `dvc repro` (ou lancer les scripts a la main).
+# Les parametres sont lus directement dans configs/default.yaml (pas de params.yaml separe).
+stages:
+  inventory:
+    cmd: python scripts/00_inventory.py --config configs/default.yaml
+    deps:
+      - scripts/00_inventory.py
+      - src/cspca/data
+    params:
+      - configs/default.yaml:
+          - data
+          - splits
+          - labels
+    outs:
+      - outputs/reports/inventory.json:
+          cache: false
+  cases:
+    cmd: python scripts/01_prepare_cases.py --config configs/default.yaml
+    deps:
+      - scripts/01_prepare_cases.py
+      - src/cspca/data
+      - outputs/reports/inventory.json
+    params:
+      - configs/default.yaml:
+          - data
+          - splits
+          - labels
+    outs:
+      - work/cases.csv:
+          cache: false
+  splits:
+    cmd: python scripts/02_make_splits.py --config configs/default.yaml
+    deps:
+      - scripts/02_make_splits.py
+      - src/cspca/data
+      - work/cases.csv
+    params:
+      - configs/default.yaml:
+          - data
+          - splits
+          - labels
+    outs:
+      - work/splits.csv:
+          cache: false
+  preprocess:
+    cmd: python scripts/03_preprocess.py --config configs/default.yaml
+    deps:
+      - scripts/03_preprocess.py
+      - src/cspca/data
+      - work/cases.csv
+    params:
+      - configs/default.yaml:
+          - data
+          - splits
+          - labels
+    outs:
+      - work/preprocessed:
+          cache: false
+          persist: true
+  p158:
+    cmd: python scripts/12_prepare_prostate158.py --config configs/default.yaml
+    deps:
+      - scripts/12_prepare_prostate158.py
+      - src/cspca/data
+    params:
+      - configs/default.yaml:
+          - data
+          - splits
+          - labels

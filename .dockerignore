@@ -1,0 +1,16 @@
+# Exclus du contexte de build : gros fichiers, donnees et sorties (jamais dans l'image).
+.venv
+.git
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.tmp
+work*
+outputs*
+dataset
+synthetic_dataset
+mlruns*
+*.npz
+*.pt
+*.zip

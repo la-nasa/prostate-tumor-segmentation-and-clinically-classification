@@ -1,0 +1,22 @@
+# TIER A — cœur CONFIRMATOIRE du rapport (Table B.2, ≈ 320 GPU-h sur T4) : H1a, H1b, H2, H3.
+# Pourquoi ces runs : les tests confirmatoires comparent P à B1 (nnU-Net) et B2 aux fractions 5 % et 20 %, tirage 0.
+# B2 n'utilise aucun masque : un seul run (fmax) sert à toutes les fractions (D-24).
+name: full_tierA
+config: configs/default.yaml
+folds: [0, 1, 2, 3, 4]
+draws: [0]
+fractions: [0.05, 0.20]
+parallel: 1            # un GPU = une tâche ; 2 × T4 Kaggle : lancer deux sessions avec --only différents
+workers: 4             # processus de chargement des données (DataLoader)
+experiments:
+  P: {}
+  B2: {fractions: [1.0]}
+nnunet: {enabled: true, fractions: [0.05, 0.20], draws: [0]}
+evaluate: true
+external_p158:
+  - {exp: P, fraction: 0.05}
+  - {exp: P, fraction: 0.20}
+  - {exp: B2, fraction: 1.0}
+xai: {exp: P, fraction: 0.05}
+robustness: {exp: P, fraction: 0.05}
+confirmatory: {fractions: [0.05, 0.20], h2_fraction: 0.05, b1_exp: B1, b2_fraction: 1.0}
